@@ -136,13 +136,39 @@ td.num,th.num{text-align:right}
 .modal .db{gap:14px}
 @media(max-width:860px){.search{order:3;flex:1 1 100%;max-width:none;margin-bottom:8px}.saved{display:none}}
 
+
+/* ===== responsive polish ===== */
+.top,.wrap,main>p{max-width:1480px;margin-inline:auto}
+.kpi b{font-size:clamp(26px,2.4vw,34px)}
+th button{padding:8px 0;margin:-8px 0}
+.sw{position:relative;flex:none}.sw::before{content:'';position:absolute;inset:-9px -4px}
+.dh>div:first-child{flex:1;min-width:0}.dh>.ctl{flex:none}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}.acts .btn{min-width:0;width:100%}
+.bsel{display:none}
+@media(max-width:1300px){nav{-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}}
+@media(max-width:820px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:9em;margin-inline-start:-9.5em;color:var(--mute);font:600 13px/1.5 var(--fd);text-transform:uppercase;letter-spacing:.05em;white-space:normal}.stack td:empty{display:none}.stack td.num{text-align:start}.stack td.num .ctl{justify-content:flex-start!important}}
+@media(max-width:960px){.seg{display:none}.bsel{display:block;flex:0 1 220px}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.bsel{flex:1 1 180px}.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.tabs button{flex:none}}
+@media(max-width:600px){
+ .bar0{padding:8px 12px;gap:8px}.logo{font-size:14px}.sidefoot select{max-width:170px}
+ .top{padding:18px 16px 12px}.wrap{padding:4px 12px 16px;gap:14px}.grid{gap:14px}
+ .welcome{flex-direction:column;gap:6px}.welcome>.btn{order:-1;align-self:flex-end}
+ .card{padding:16px}th,td{padding:8px 6px}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{padding:12px}.kpi b{font-size:26px}
+ .dh{padding:14px 16px}.dh h3{font-size:22px}.db{padding:14px 12px}
+ .modal{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;max-height:92vh}
+ .modal .mf{position:sticky;bottom:0;background:var(--bg);padding:10px 0 12px;border-top:1px solid var(--line);z-index:1}
+ .modal .mf .btn{flex:1}
+ .db .chip{white-space:normal}
+ .arow{flex-wrap:nowrap}.arow .btn.act{min-width:0;padding:0 12px}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="bar0"><div class="logo">Champion's <span>// Staff desk</span><em>Preview</em></div>
   <div class="search"><input id="gq" type="search" placeholder="Search name, phone or booking ID" aria-label="Search customers and bookings" autocomplete="off"><div class="sres" id="gres" hidden></div></div>
-  <div class="sidefoot"><span class="saved" id="saved"></span><select id="role" aria-label="Signed in as"><option value="owner">Owner · all branches</option><option value="desk">Andheri East desk</option></select><button type="button" data-act="resetAsk">Reset</button></div></header>
+  <div class="sidefoot"><span class="saved" id="saved"></span><select id="role" aria-label="Signed in as"><option value="owner">Owner view</option><option value="desk">Andheri East desk</option></select><button type="button" data-act="resetAsk">Reset</button></div></header>
 <div class="tabsbar"><nav id="nav" aria-label="Sections"></nav></div>
 <main>
   <header class="top"><div><div class="eb" id="eb"></div><h1 id="title">Loading…</h1><p id="subtitle"></p></div><div class="ctl" id="topctl"></div></header>
@@ -337,9 +363,10 @@ const VIEWS=[['today','Today'],['overview','Overview','owner'],['revenue','Reven
 const TAG={overview:'New tab',revenue:'New tab',reports:'New tab',students:'New tab',attendance:'New tab',consultations:'Upgraded tab',automation:'New tab',staff:'New tab',data:'New tab',settings:'Upgraded tab',today:'Front desk'};
 const visible=()=>VIEWS.filter(v=>!v[2]||S.role==='owner');
 function nav(){const t=todayData().n,nl=LD.filter(l=>l.status==='New'&&inB(l.branch)).length;
-  $('nav').innerHTML=visible().map(([id,l])=>`<a href="#${id}" class="${S.view===id?'on':''}">${l}${id==='today'&&t?`<span class="n">${t}</span>`:id==='consultations'&&nl?`<span class="n">${nl}</span>`:''}</a>`).join('')}
+  $('nav').innerHTML=visible().map(([id,l])=>`<a href="#${id}" class="${S.view===id?'on':''}">${l}${id==='today'&&t?`<span class="n">${t}</span>`:id==='consultations'&&nl?`<span class="n">${nl}</span>`:''}</a>`).join('');const n=$('nav'),on=n.querySelector('.on');if(on&&n.scrollWidth>n.clientWidth)n.scrollLeft=on.offsetLeft-n.clientWidth/2+on.offsetWidth/2}
 const monthSel=(key,opts)=>`<select data-set="${key}" aria-label="Month">${opts.map(m=>opt(m,S[key],ymLabel(m)+(m===TODAY.slice(0,7)?' (so far)':''))).join('')}</select>`;
-const branchSeg=(all=true,list=BR)=>S.role==='desk'?`<span class="chip info">Andheri East · your branch</span>`:`<div class="seg" role="group" aria-label="Branch">${(all?['All',...list]:list).map(b=>`<button type="button" data-branch="${b}" class="${(all?S.branch:S.attBranch)===b?'on':''}">${b==='All'?'All branches':b}</button>`).join('')}</div>`;
+const branchSeg=(all=true,list=BR)=>{if(S.role==='desk')return`<span class="chip info">Andheri East · your branch</span>`;const opts=all?['All',...list]:list,cur=all?S.branch:S.attBranch;
+  return`<div class="seg" role="group" aria-label="Branch">${opts.map(b=>`<button type="button" data-branch="${b}" class="${cur===b?'on':''}">${b==='All'?'All branches':b}</button>`).join('')}</div><select class="bsel" data-branchsel="${all?'main':'att'}" aria-label="Branch">${opts.map(b=>opt(b,cur,b==='All'?'All branches':b)).join('')}</select>`};
 const MONTHS=['2026-09','2026-10','2026-11','2026-12'];
 function setTop(t,sub,ctl){const vi=visible().findIndex(v=>v[0]===S.view)+1;$('eb').textContent=pad(vi)+' // '+TAG[S.view];$('title').textContent=t;$('subtitle').textContent=sub;$('topctl').innerHTML=ctl}
 const wa=(p,t)=>p.phone?`https://wa.me/91${p.phone}?text=${encodeURIComponent(t)}`:null;
@@ -413,9 +440,9 @@ function drawChart(){
   const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const[y,m]=S.month.split('-').map(Number),n=new Date(y,m,0).getDate(),keys=[...PLAT,'Courses'],lp=livePay();
     const days=[];for(let i=1;i<=n;i++){const d=S.month+'-'+pad(i),v={};for(const k of keys)v[k]=0;for(const b of BK)if(b.date===d&&inB(b.branch)&&paid_(b))v[b.platform]+=b.amount;for(const p of lp)if(p.date===d&&inB(EN[p.eid-1].branch))v.Courses+=p.amount;days.push({d,v,t:keys.reduce((a,k)=>a+v[k],0)})}
     const mx=Math.max(...days.map(x=>x.t),1),step=mx>1e5?50000:mx>4e4?20000:mx>2e4?10000:5000,top=Math.ceil(mx/step)*step,L=W<520?36:48,B=24,T=8,cw=(W-L-4)/n,bw=Math.max(2,cw*.68),sy=v=>(H-B-T)*v/top;
-    let g='';for(let v=0;v<=top;v+=step){const yy=H-B-sy(v);g+=`<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mute)">${kfmt(v)}</text>`}
+    let g='';for(let v=0;v<=top;v+=step){const yy=H-B-sy(v);g+=`<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="13" fill="var(--mute)">${kfmt(v)}</text>`}
     days.forEach((x,i)=>{let yy=H-B;const xx=L+i*cw+(cw-bw)/2;g+=`<g><title>${fd(x.d)}: ${inr(x.t)}\n${keys.filter(k=>x.v[k]).map(k=>k+' '+inr(x.v[k])).join('\n')}</title><rect x="${xx-1}" y="${T}" width="${bw+2}" height="${H-B-T}" fill="transparent"/>`;for(const k of keys){if(!x.v[k])continue;const h=sy(x.v[k]);yy-=h;g+=`<rect x="${xx}" y="${yy}" width="${bw}" height="${Math.max(h-1,.5)}" fill="${COL[k]}"/>`}g+='</g>';
-      if(i===0||(i+1)%(W<520?10:5)===0)g+=`<text x="${xx+bw/2}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${i+1}</text>`});
+      if(i===0||(i+1)%(W<520?10:5)===0)g+=`<text x="${xx+bw/2}" y="${H-6}" text-anchor="middle" font-size="13" fill="var(--mute)">${i+1}</text>`});
     s.innerHTML=g};
   if(chartRO)chartRO.disconnect();chartRO=new ResizeObserver(draw);chartRO.observe(s);draw();
 }
@@ -493,7 +520,7 @@ function custDrawer(pid){
   const tag=e?`<span class="chip ${STC[st]}">${st}</span>`:ld?`<span class="chip ${STC[ld.status]}">Lead · ${ld.status}</span>`:'<span class="chip">Casual</span>';
   const primary=e?stuAction(e,true):`<button class="btn p act" data-act="admitCust" data-pid="${pid}" type="button">Admit to course</button>`;
   let h=`<div class="dh"><div><h3>${esc(p.name)}</h3><div class="sm mute">${p.phone||'no phone'} · ${p.branch} · ${tag}</div></div><span class="ctl" style="flex-wrap:nowrap"><button class="btn s dk" data-act="editCust" data-pid="${pid}" type="button">Edit</button><button class="x" data-act="close" aria-label="Close" type="button">×</button></span></div>
-  <div class="db"><div class="ctl">${primary}${waBtn(p,'Hi '+first(p.name)+', ')}${p.phone?`<a class="btn act" data-act="ext" href="tel:+91${p.phone}">Call</a>`:''}</div>`;
+  <div class="db"><div class="ctl acts">${primary}${waBtn(p,'Hi '+first(p.name)+', ')}${p.phone?`<a class="btn act" data-act="ext" href="tel:+91${p.phone}">Call</a>`:''}</div>`;
   if(e){const dn=done(e),half=halfDate(e),sc=scores(e).slice(-16),pd=paidOf(e),vis=[...attOf(pid)].sort().reverse();
     h+=`<div class="card"><div class="ctl" style="justify-content:space-between"><h2>${e.label}</h2><button class="lnk" data-act="editEnroll" data-eid="${e.id}" type="button">Edit</button></div><p class="sub">${fd(e.start)} → ${fd(e.end)} · ${e.branch} · weapon: ${esc(e.weapon)}${e.note?' · '+esc(e.note):''}</p>
     <div class="row" style="grid-template-columns:auto minmax(0,1fr) auto"><span class="sm">Sessions</span><span class="prog" style="width:100%;height:12px;margin:0"><i style="width:${Math.min(100,dn/e.ses*100)}%"></i></span><b>${dn} / ${e.ses}</b></div>
@@ -653,7 +680,7 @@ function closeAll(){$('drawer').classList.remove('on');$('modal').classList.remo
 function closeModal(){$('modal').classList.remove('on');if(!$('drawer').classList.contains('on'))$('bk').classList.remove('on')}
 function openModal(h){$('modal').innerHTML=h;$('modal').classList.add('on');$('bk').classList.add('on');const f=$('modal').querySelector('input:not([type=hidden]),select,button.big');if(f)f.focus()}
 const mh=t=>`<div class="dh"><h3>${t}</h3><button class="x" data-act="closeM" aria-label="Close" type="button">×</button></div>`;
-const mfoot=(ok,extra='')=>`<p class="errm" id="mErr" role="alert"></p><div class="ctl"><button class="btn p act" type="submit">${ok}</button><button class="btn act" data-act="closeM" type="button">Cancel</button>${extra}</div>`;
+const mfoot=(ok,extra='')=>`<p class="errm" id="mErr" role="alert"></p><div class="ctl mf"><button class="btn p act" type="submit">${ok}</button><button class="btn act" data-act="closeM" type="button">Cancel</button>${extra}</div>`;
 const mErr=t=>{const e=$('mErr');if(e)e.textContent=t;return false};
 let tt;function toast(t,undo){$('toast').innerHTML=esc(t)+(undo?'<button data-act="undo" type="button">Undo</button>':'');S.undo=undo||null;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{$('toast').classList.remove('on');S.undo=null},undo?6000:2800)}
 function confirmModal(title,body,label,fn,danger){S.pending=fn;openModal(`<div class="db">${mh(title)}<p style="margin:0">${body}</p><div class="ctl"><button class="btn p act" data-act="confirmOk" type="button" ${danger?'style="background:var(--maroon);color:#fff"':''}>${label}</button><button class="btn act" data-act="closeM" type="button">Cancel</button></div></div>`)}
@@ -759,6 +786,7 @@ document.addEventListener('change',ev=>{const t=ev.target,a=t.dataset;
   else if(a.comm){const v=Math.max(0,+t.value||0);if(v===CFG.comm[a.comm])return;CFG.comm[a.comm]=v;commit(`${a.comm} fee set to ${CFG.comm[a.comm]}%`)}
   else if(a.gst!==undefined){const v=Math.max(0,+t.value||0);if(v===CFG.gst)return;CFG.gst=v;commit(`GST rate set to ${CFG.gst}%`)}
   else if(a.tpl){commit(`Reworded "${ruleBy(a.tpl).name}"`)}
+  else if(a.branchsel){if(a.branchsel==='att')S.attBranch=t.value;else S.branch=t.value;render()}
   else if(a.leadst){const l=LD[+a.leadst-1];l.status=t.value;commit(`${byId(l.pid).name}: lead marked ${t.value}`)}
   else if(a.file!==undefined&&t.files[0]){const f=t.files[0];f.text().then(x=>loadCSV(x,'Walk-in',f.name))}
   else if(t.form&&t.form.id==='fBk'&&t.name==='platform'){const m=t.form.elements.namedItem('mode');m.value=t.value==='Website'?'Paid online':['Walk-in','Phone'].includes(t.value)?(['Cash','UPI','Card'].includes(m.value)?m.value:'Cash'):'Via platform'}
